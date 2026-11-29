@@ -25,6 +25,9 @@ export type RockRow = {
   creator_nickname: string;
   hider_nickname: string | null;
   found_count: number;
+  /** sasso di gang: nome ed emblema della gang (null per i sassi normali) */
+  gang_name: string | null;
+  gang_emblem: string | null;
 };
 
 export type ProfileRow = {
@@ -54,6 +57,7 @@ type RockSelect = {
   creator: { nickname: string } | null;
   hider: { nickname: string } | null;
   finds: { count: number }[];
+  gang?: { name: string; emblem: string } | null;
 };
 
 const PROFILE_COLS = "id,nickname,bio,streak_current,streak_best,avatar_url,plate_id";
@@ -79,15 +83,21 @@ function mapRock(row: RockSelect): RockRow {
     creator_nickname: row.creator?.nickname ?? "Anonimo",
     hider_nickname: row.hider?.nickname ?? null,
     found_count: row.finds?.[0]?.count ?? 0,
+    gang_name: row.gang?.name ?? null,
+    gang_emblem: row.gang?.emblem ?? null,
   };
 }
 
 export async function fetchRocks(): Promise<RockRow[]> {
-  const { data, error } = await supabase
-    .from("rocks")
-    .select(ROCK_SELECT)
-    .is("deleted_at", null)
-    .order("created_at", { ascending: false });
+  const query = (cols: string) =>
+    supabase
+      .from("rocks")
+      .select(cols)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false });
+  let { data, error } = await query(`${ROCK_SELECT},gang:gangs(name,emblem)`);
+  // database senza le gang: si leggono i sassi senza
+  if (error) ({ data, error } = await query(ROCK_SELECT));
   if (error) throw new Error(error.message);
   return ((data ?? []) as unknown as RockSelect[]).map(mapRock);
 }
@@ -224,6 +234,7 @@ export async function createRock(input: {
   name: string;
   clue: string;
   lore?: string | undefined;
+  gang?: boolean | undefined;
   photo: string;
   lat: number;
   lng: number;
@@ -282,7 +293,7 @@ async function fetchLinks(userId: string): Promise<FriendLink[]> {
   return (data ?? []) as FriendLink[];
 }
 
-async function profilesByIds(ids: string[]): Promise<ProfileRow[]> {
+export async function profilesByIds(ids: string[]): Promise<ProfileRow[]> {
   if (!ids.length) return [];
   const { data, error } = await supabase.from("profiles").select(PROFILE_COLS).in("id", ids);
   if (error) throw new Error(error.message);

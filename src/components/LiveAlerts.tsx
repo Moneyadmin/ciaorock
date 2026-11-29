@@ -118,5 +118,44 @@ export function LiveAlerts() {
     };
   }, [userId]);
 
+  // Messaggi nella chat della mia gang (se non la sto già guardando).
+  useEffect(() => {
+    if (!userId) return;
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    let alive = true;
+    void supabase
+      .from("gang_members")
+      .select("gang_id")
+      .eq("user_id", userId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!alive || !data) return;
+        channel = supabase
+          .channel(`gang-alerts-${userId}`)
+          .on(
+            "postgres_changes",
+            {
+              event: "INSERT",
+              schema: "public",
+              table: "gang_messages",
+              filter: `gang_id=eq.${data.gang_id}`,
+            },
+            async (p) => {
+              const msg = p.new as { sender_id: string; body: string };
+              if (msg.sender_id === userId || window.location.pathname === "/gang") return;
+              const sender = await fetchProfileById(msg.sender_id).catch(() => null);
+              const title = `🏴 ${sender ? "@" + sender.nickname : "La tua gang"} nella chat della gang`;
+              toast(title, { description: msg.body });
+              notify(title, msg.body);
+            },
+          )
+          .subscribe();
+      });
+    return () => {
+      alive = false;
+      if (channel) void supabase.removeChannel(channel);
+    };
+  }, [userId]);
+
   return null;
 }

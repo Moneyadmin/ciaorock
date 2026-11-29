@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import {
   Bot,
@@ -17,6 +18,7 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { createRock } from "@/lib/api";
 import { announceRewards } from "@/lib/rewards";
+import { fetchMyGang } from "@/lib/gang";
 import { CAMERA_TIP, clearCameraOpen, markCameraOpen, takeInterruptedCamera } from "@/lib/camera";
 import { clearDraft, enqueue, readDraft, saveDraft } from "@/lib/offline";
 import { DEFAULT_POSITION, compressImage, distanceMeters, getPrecisePosition } from "@/lib/rockdex";
@@ -57,6 +59,12 @@ function CreatePage() {
   const [name, setName] = useState("");
   const [clue, setClue] = useState("");
   const [lore, setLore] = useState("");
+  const [gangRock, setGangRock] = useState(false);
+  const myGang = useQuery({
+    queryKey: ["my-gang", userId],
+    queryFn: () => fetchMyGang(userId!),
+    enabled: Boolean(userId),
+  });
   const [difficulty, setDifficulty] = useState<string>("Facile");
   const score = useServerFn(scoreRock);
   const [photo, setPhoto] = useState<string | null>(null);
@@ -222,6 +230,7 @@ function CreatePage() {
       name: name.trim(),
       clue: clue.trim(),
       ...(lore.trim() ? { lore: lore.trim() } : {}),
+      ...(gangRock && myGang.data ? { gang: true } : {}),
       photo,
       lat: position.lat,
       lng: position.lng,
@@ -250,6 +259,7 @@ function CreatePage() {
       setName("");
       setClue("");
       setLore("");
+      setGangRock(false);
       setPhoto(null);
       setApproved(false);
       setVerdict(null);
@@ -393,6 +403,26 @@ function CreatePage() {
             className="w-full rounded-2xl border border-input bg-card px-4 py-3.5 text-base shadow-pebble outline-none focus:border-ring focus:ring-4 focus:ring-ring/15"
           />
         </label>
+
+        {myGang.data && (
+          <label className="flex items-start gap-3 rounded-2xl bg-secondary/70 p-3.5 text-sm">
+            <input
+              type="checkbox"
+              checked={gangRock}
+              onChange={(e) => setGangRock(e.target.checked)}
+              className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--primary)]"
+            />
+            <span>
+              <strong>
+                {myGang.data.gang.emblem} Sasso di gang ({myGang.data.gang.name})
+              </strong>
+              <span className="block text-xs text-muted-foreground">
+                I punti della creazione vanno anche agli altri membri, e quando lo trova qualcuno di
+                un'altra gang i punti del ritrovamento vanno a tutta la tua gang.
+              </span>
+            </span>
+          </label>
+        )}
 
         <label className="block">
           <span className="mb-1.5 flex items-baseline justify-between gap-2 pl-1">

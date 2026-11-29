@@ -19,13 +19,15 @@ export function ConsentGate({
   onSignOut: () => void | Promise<void>;
   hasProfile: boolean;
   /** perché la chiediamo adesso */
-  reason?: "progress" | "chat";
+  reason?: "progress" | "chat" | "gang";
 }) {
-  const title = reason === "chat" ? "Conferma la tua età" : "Grande, 5 sassi!";
+  const title = reason === "progress" ? "Grande, 5 sassi!" : "Conferma la tua età";
   const intro =
     reason === "chat"
       ? "Per usare la chat devi confermare la tua età."
-      : `Prima di continuare conferma la tua età: Ciao Rock è per chi ha almeno ${MIN_AGE} anni.`;
+      : reason === "gang"
+        ? "Per creare una gang o entrarci devi confermare la tua età (le gang sono tra coetanei)."
+        : `Prima di continuare conferma la tua età: Ciao Rock è per chi ha almeno ${MIN_AGE} anni.`;
   const [birth, setBirth] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);

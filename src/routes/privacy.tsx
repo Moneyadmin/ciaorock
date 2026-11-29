@@ -65,7 +65,8 @@ function PrivacyPage() {
           con i punti, voti e commenti sui sassi, missioni co-op.
         </li>
         <li>
-          <strong>Amicizie e messaggi</strong> con i tuoi amici.
+          <strong>Amicizie e messaggi</strong> con i tuoi amici, e se entri in una gang: la gang a
+          cui appartieni, il tuo ruolo e i messaggi nella chat della gang.
         </li>
         <li>
           <strong>Posizione del telefono:</strong> la usiamo sul tuo dispositivo per la mappa e per
@@ -93,6 +94,10 @@ function PrivacyPage() {
           I sassi che nascondi (foto, nome, indizio, posizione) con il tuo nickname come creatore.
         </li>
         <li>Quanti sassi hai trovato e in quali città.</li>
+        <li>
+          La gang di cui fai parte (nome, emblema, descrizione, membri e punteggio sono visibili a
+          tutti); la chat della gang la leggono solo i suoi membri.
+        </li>
         <li>
           Le tue <strong>foto-prova non sono visibili</strong> agli altri giocatori: le vedi solo tu
           e, se serve per controlli, gli amministratori.
@@ -134,9 +139,9 @@ function PrivacyPage() {
           contengano contenuti inadatti o dati personali leggibili;
         </li>
         <li>
-          i <strong>testi pubblici</strong> (nickname, bio, nome e indizio dei sassi, commenti sui
-          sassi), per bloccare volgarità, contenuti inadatti, dati personali e inviti a vedersi
-          fuori dall'app;
+          i <strong>testi pubblici</strong> (nickname, bio, nome, indizio e storia dei sassi,
+          commenti sui sassi, nome e descrizione delle gang), per bloccare volgarità, contenuti
+          inadatti, dati personali e inviti a vedersi fuori dall'app;
         </li>
         <li>gli indizi e i commenti, anche per stimare la difficoltà e i punti dei sassi.</li>
       </List>

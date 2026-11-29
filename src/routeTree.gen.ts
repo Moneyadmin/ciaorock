@@ -17,6 +17,7 @@ import { Route as ClassificaRouteImport } from './routes/classifica'
 import { Route as CollezioneRouteImport } from './routes/collezione'
 import { Route as ComeSiGiocaRouteImport } from './routes/come-si-gioca'
 import { Route as CreaRouteImport } from './routes/crea'
+import { Route as GangRouteImport } from './routes/gang'
 import { Route as MessaggiRouteImport } from './routes/messaggi'
 import { Route as NegozioRouteImport } from './routes/negozio'
 import { Route as NuovaPasswordRouteImport } from './routes/nuova-password'
@@ -64,6 +65,11 @@ const ComeSiGiocaRoute = ComeSiGiocaRouteImport.update({
 const CreaRoute = CreaRouteImport.update({
   id: '/crea',
   path: '/crea',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GangRoute = GangRouteImport.update({
+  id: '/gang',
+  path: '/gang',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MessaggiRoute = MessaggiRouteImport.update({
@@ -116,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/collezione': typeof CollezioneRoute
   '/come-si-gioca': typeof ComeSiGiocaRoute
   '/crea': typeof CreaRoute
+  '/gang': typeof GangRoute
   '/messaggi': typeof MessaggiRoute
   '/negozio': typeof NegozioRoute
   '/nuova-password': typeof NuovaPasswordRoute
@@ -134,6 +141,7 @@ export interface FileRoutesByTo {
   '/collezione': typeof CollezioneRoute
   '/come-si-gioca': typeof ComeSiGiocaRoute
   '/crea': typeof CreaRoute
+  '/gang': typeof GangRoute
   '/messaggi': typeof MessaggiRoute
   '/negozio': typeof NegozioRoute
   '/nuova-password': typeof NuovaPasswordRoute
@@ -153,6 +161,7 @@ export interface FileRoutesById {
   '/collezione': typeof CollezioneRoute
   '/come-si-gioca': typeof ComeSiGiocaRoute
   '/crea': typeof CreaRoute
+  '/gang': typeof GangRoute
   '/messaggi': typeof MessaggiRoute
   '/negozio': typeof NegozioRoute
   '/nuova-password': typeof NuovaPasswordRoute
@@ -173,6 +182,7 @@ export interface FileRouteTypes {
     | '/collezione'
     | '/come-si-gioca'
     | '/crea'
+    | '/gang'
     | '/messaggi'
     | '/negozio'
     | '/nuova-password'
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
     | '/collezione'
     | '/come-si-gioca'
     | '/crea'
+    | '/gang'
     | '/messaggi'
     | '/negozio'
     | '/nuova-password'
@@ -209,6 +220,7 @@ export interface FileRouteTypes {
     | '/collezione'
     | '/come-si-gioca'
     | '/crea'
+    | '/gang'
     | '/messaggi'
     | '/negozio'
     | '/nuova-password'
@@ -228,6 +240,7 @@ export interface RootRouteChildren {
   CollezioneRoute: typeof CollezioneRoute
   ComeSiGiocaRoute: typeof ComeSiGiocaRoute
   CreaRoute: typeof CreaRoute
+  GangRoute: typeof GangRoute
   MessaggiRoute: typeof MessaggiRoute
   NegozioRoute: typeof NegozioRoute
   NuovaPasswordRoute: typeof NuovaPasswordRoute
@@ -294,6 +307,13 @@ declare module '@tanstack/react-router' {
       path: '/crea'
       fullPath: '/crea'
       preLoaderRoute: typeof CreaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gang': {
+      id: '/gang'
+      path: '/gang'
+      fullPath: '/gang'
+      preLoaderRoute: typeof GangRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/messaggi': {
@@ -364,6 +384,7 @@ const rootRouteChildren: RootRouteChildren = {
   CollezioneRoute: CollezioneRoute,
   ComeSiGiocaRoute: ComeSiGiocaRoute,
   CreaRoute: CreaRoute,
+  GangRoute: GangRoute,
   MessaggiRoute: MessaggiRoute,
   NegozioRoute: NegozioRoute,
   NuovaPasswordRoute: NuovaPasswordRoute,

@@ -129,6 +129,19 @@ function FriendsPage() {
         <span className="flex-1 font-extrabold">I miei messaggi</span>
         <ChevronRight className="h-5 w-5" />
       </Link>
+      <Link
+        to="/gang"
+        className="press mt-2 flex items-center gap-3 rounded-[1.4rem] bg-ink p-3 pr-4 text-ink-foreground shadow-pebble"
+      >
+        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/10 text-2xl">
+          🏴
+        </span>
+        <span className="flex-1">
+          <span className="block font-extrabold">Gang</span>
+          <span className="text-xs text-white/70">Squadre, chat, missioni e sfide</span>
+        </span>
+        <ChevronRight className="h-5 w-5" />
+      </Link>
 
       {trimmed.length >= 2 && (
         <div className="mt-3 space-y-2">

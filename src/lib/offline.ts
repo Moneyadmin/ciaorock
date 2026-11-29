@@ -5,6 +5,7 @@ export type PendingCreate = {
     name: string;
     clue: string;
     lore?: string;
+    gang?: boolean;
     photo: string;
     lat: number;
     lng: number;

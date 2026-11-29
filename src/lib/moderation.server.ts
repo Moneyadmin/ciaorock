@@ -5,10 +5,11 @@ import { z } from "zod";
 
 const TextVerdict = z.object({ ok: z.boolean(), reason: z.string() });
 
-export type TextKind = "nickname" | "bio" | "rock";
+export type TextKind = "nickname" | "bio" | "rock" | "gang";
 
 const CONTEXT: Record<TextKind, string> = {
   nickname: "il nickname pubblico di un giocatore",
+  gang: "il nome e la descrizione pubblica di una squadra di giocatori (una 'gang' del gioco: il nome può essere scherzoso, ma niente riferimenti a criminalità reale, violenza o droghe)",
   bio: "la biografia pubblica del profilo di un giocatore",
   rock: "il nome, l'indizio ed eventualmente la storia inventata di un sasso dipinto nascosto (l'indizio descrive il nascondiglio in un luogo pubblico; la storia è un racconto di fantasia sul sasso)",
 };

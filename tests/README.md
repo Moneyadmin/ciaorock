@@ -16,3 +16,11 @@
 - `segnalazioni-test.sql`: storia del sasso, segnalazioni di sassi smarriti (una per giocatore,
   notifica agli admin alla terza, foto visibili solo all'admin, chiusura quando il sasso viene
   trovato o spostato).
+- `gang-test.sql`: gang (creazione e ingresso con età confermata, fasce d'età separate, una gang alla
+  volta, chat riservata ai membri, sassi di gang, ×2, missione settimanale, sfide con targhetta ai
+  vincitori, classifica, uscita del capo e scioglimento).
+
+Come eseguirli: `sh tests/run.sh` (tutti) oppure `sh tests/run.sh tests/gang-test.sql`. Serve
+Postgres 16 in locale: lo script crea un database di prova in `/var/tmp/ciaorock-pg`, simula le
+parti di Supabase con `tests/supabase-stub.sql` e applica `supabase/setup-completo.sql`
+(rigeneralo con `sh supabase/genera-setup.sh` dopo aver aggiunto una migrazione).

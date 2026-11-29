@@ -355,6 +355,32 @@ export type Database = {
         };
         Relationships: [];
       };
+      gangs: {
+        Row: {
+          boost_until: string | null;
+          created_at: string;
+          created_by: string | null;
+          description: string;
+          emblem: string;
+          id: string;
+          name: string;
+        };
+        Insert: { id?: string; name: string; description?: string; emblem?: string };
+        Update: { name?: string; description?: string; emblem?: string };
+        Relationships: [];
+      };
+      gang_members: {
+        Row: { gang_id: string; joined_at: string; role: string; user_id: string };
+        Insert: { gang_id: string; user_id: string; role?: string };
+        Update: { role?: string };
+        Relationships: [];
+      };
+      gang_messages: {
+        Row: { body: string; created_at: string; gang_id: string; id: string; sender_id: string };
+        Insert: { body: string; gang_id: string; id?: string; sender_id?: string };
+        Update: { body?: string };
+        Relationships: [];
+      };
       find_photos: {
         Row: { find_id: string; photo: string; user_id: string };
         Insert: { find_id: string; photo: string; user_id: string };
@@ -550,6 +576,7 @@ export type Database = {
           lat: number;
           lng: number;
           lore: string | null;
+          gang_id: string | null;
           move_count: number;
           name: string;
           photo: string;
@@ -573,6 +600,7 @@ export type Database = {
           lat: number;
           lng: number;
           lore?: string | null;
+          gang_id?: string | null;
           move_count?: number;
           name: string;
           photo: string;
@@ -688,6 +716,72 @@ export type Database = {
         }[];
       };
       my_wallet: { Args: never; Returns: { balance: number; earned: number; spent: number }[] };
+      gang_join: { Args: { _gang: string }; Returns: undefined };
+      gang_leave: { Args: never; Returns: undefined };
+      gang_kick: { Args: { _user: string }; Returns: undefined };
+      gang_promote: { Args: { _user: string }; Returns: undefined };
+      gang_challenge: {
+        Args: { _target: string; _metric: string; _days: number };
+        Returns: string;
+      };
+      gang_challenge_respond: {
+        Args: { _challenge: string; _accept: boolean };
+        Returns: undefined;
+      };
+      gang_challenge_cancel: { Args: { _challenge: string }; Returns: undefined };
+      gang_create_for: {
+        Args: { _uid: string; _name: string; _description: string; _emblem: string };
+        Returns: string;
+      };
+      gang_update_for: {
+        Args: { _uid: string; _name: string; _description: string; _emblem: string };
+        Returns: undefined;
+      };
+      gang_leaderboard: {
+        Args: never;
+        Returns: {
+          average: number;
+          boost_until: string | null;
+          emblem: string;
+          id: string;
+          members: number;
+          name: string;
+          total: number;
+        }[];
+      };
+      my_gang_weekly: {
+        Args: never;
+        Returns: {
+          boost_until: string | null;
+          completed: boolean;
+          kind: string;
+          progress: number;
+          target: number;
+          title: string;
+          week_end: string;
+          week_start: string;
+        }[];
+      };
+      my_gang_challenges: {
+        Args: never;
+        Returns: {
+          created_at: string;
+          days: number;
+          ends_at: string | null;
+          id: string;
+          metric: string;
+          mine_is_challenger: boolean;
+          my_score: number | null;
+          other_emblem: string;
+          other_gang: string;
+          other_name: string;
+          other_score: number | null;
+          starts_at: string | null;
+          status: string;
+          won: boolean | null;
+        }[];
+      };
+      gang_chat_allowed: { Args: never; Returns: boolean };
       needs_age_check: { Args: { _uid: string }; Returns: boolean };
       chat_allowed_with: { Args: { _other: string }; Returns: string };
       my_status: {

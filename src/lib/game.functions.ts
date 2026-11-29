@@ -34,6 +34,8 @@ const CreateInput = z.object({
   clue: z.string().trim().min(10).max(800),
   /** storia del sasso, facoltativa */
   lore: z.string().trim().max(1000).optional(),
+  /** "sasso di gang": i punti vanno anche agli altri membri della gang di chi lo crea */
+  gang: z.boolean().optional(),
   difficulty: z.enum(DIFFICULTIES),
   photo: Photo,
   lat: Lat,
@@ -97,12 +99,24 @@ export const createRockFn = createServerFn({ method: "POST" })
       if (!check.approved) return { ok: false, message: check.message };
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let gangId: string | null = null;
+    if (data.gang) {
+      const { data: member } = await supabaseAdmin
+        .from("gang_members")
+        .select("gang_id")
+        .eq("user_id", context.userId)
+        .maybeSingle();
+      if (!member)
+        return { ok: false, message: "Non sei in una gang: togli l'opzione “Sasso di gang”." };
+      gangId = member.gang_id;
+    }
     const { data: row, error } = await supabaseAdmin
       .from("rocks")
       .insert({
         name: data.name,
         clue: data.clue,
         ...(data.lore ? { lore: data.lore } : {}),
+        ...(gangId ? { gang_id: gangId } : {}),
         difficulty: data.difficulty,
         photo: await savePhoto(data.photo, "r"),
         lat: data.lat,

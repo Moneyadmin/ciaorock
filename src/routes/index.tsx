@@ -840,6 +840,11 @@ function RockSheet({
           </div>
           <DifficultyChip level={rock.difficulty} />
         </div>
+        {rock.gang_name && (
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1 text-xs font-extrabold text-ink-foreground">
+            {rock.gang_emblem} Sasso della gang {rock.gang_name}
+          </p>
+        )}
 
         <div className="mt-4 flex gap-3 rounded-[1.4rem] bg-secondary p-4">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">

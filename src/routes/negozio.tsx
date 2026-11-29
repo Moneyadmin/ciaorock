@@ -50,7 +50,8 @@ function ShopPage() {
     queryFn: fetchRewardProgress,
     enabled: Boolean(userId),
   });
-  const available = items.filter((i) => isAvailable(i));
+  // i premi che si vincono soltanto (es. Campioni di gang) non sono in vendita
+  const available = items.filter((i) => isAvailable(i) && (i.price != null || i.unlock != null));
   const needsRocks = available.some((i) => i.unlock?.type === "rock");
   const rocks = useQuery({ queryKey: ["rocks"], queryFn: fetchRocks, enabled: needsRocks });
   const rockName = (id?: string) => rocks.data?.find((r) => r.id === id)?.name;

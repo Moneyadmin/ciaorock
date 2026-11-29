@@ -151,6 +151,44 @@ function HowToPlayPage() {
         <li>Punti, badge e targhette non valgono soldi e non si comprano con soldi veri.</li>
       </List>
 
+      <H2>🏴 Gang</H2>
+      <List>
+        <li>
+          Crea una gang con nome, emblema e descrizione, oppure entra in una esistente (massimo 20
+          membri, una gang alla volta). Serve aver confermato l'età: le gang sono tra coetanei.
+        </li>
+        <li>
+          La gang ha una chat riservata ai suoi membri, per organizzarsi (servono età ed email
+          confermate).
+        </li>
+        <li>
+          <strong>Sassi di gang:</strong> quando nascondi un sasso puoi segnarlo come sasso della
+          tua gang. Gli altri membri ricevono anche loro i 15 punti della creazione, e quando lo
+          trova qualcuno di un'altra gang (o senza gang) i punti del ritrovamento vanno a tutti i
+          membri. Se lo trova un membro della stessa gang, niente bonus di gang.
+        </li>
+        <li>
+          <strong>Classifica delle gang:</strong> conta i punti fatti dai membri da quando sono
+          nella gang, sia in totale sia in media per membro.
+        </li>
+        <li>
+          <strong>Missione della settimana:</strong> ogni lunedì ne arriva una nuova (trovare o
+          nascondere sassi, fare punti, esplorare più città…), con un obiettivo che cresce con il
+          numero di membri. Se la gang la completa entro domenica, tutti i membri hanno punti ×2 per
+          24 ore.
+        </li>
+        <li>
+          <strong>Sfide tra gang:</strong> il capo può sfidare un'altra gang per 3 o 7 giorni: vince
+          chi trova più sassi o fa più punti. Tutti i membri della gang vincitrice ricevono la
+          targhetta esclusiva “Campioni di gang”.
+        </li>
+        <li>
+          Il capo può modificare la gang, passare il ruolo a un altro membro o allontanare un
+          membro. Se il capo esce, il ruolo passa al membro più anziano; se esce l'ultimo, la gang
+          si scioglie.
+        </li>
+      </List>
+
       <H2>💬 Amici e messaggi</H2>
       <List>
         <li>Cerca gli altri giocatori per nickname e mandagli una richiesta di amicizia.</li>
