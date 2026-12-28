@@ -78,6 +78,9 @@ export const Route = createFileRoute("/")({
   component: MapPage,
 });
 
+type MapFilter = "all" | "found" | "mine";
+const FILTER_KEY = "ciaorock.map-filter";
+
 function notify(title: string, body: string) {
   void showNotification(title, body);
 }
@@ -93,6 +96,24 @@ function MapPage() {
   const [sheetMode, setSheetMode] = useState<"view" | "find" | "move" | "report">("view");
   const interrupted = useRef<ReturnType<typeof takeInterruptedCamera> | undefined>(undefined);
   const [visible, setVisible] = useState(0);
+  // Quali sassi mostrare sulla mappa: tutti, quelli che ho trovato o quelli che ho creato.
+  const [show, setShow] = useState<MapFilter>("all");
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(FILTER_KEY);
+      if (saved === "found" || saved === "mine") setShow(saved);
+    } catch {
+      /* storage non disponibile: si parte da "tutti" */
+    }
+  }, []);
+  function chooseFilter(value: MapFilter) {
+    setShow(value);
+    try {
+      localStorage.setItem(FILTER_KEY, value);
+    } catch {
+      /* niente: la scelta vale solo per questa visita */
+    }
+  }
   const [mounted, setMounted] = useState(false);
   const [online, setOnline] = useState(true);
   const [pending, setPending] = useState(0);
@@ -265,6 +286,14 @@ function MapPage() {
   }, []);
 
   const nickname = profile?.nickname ?? "";
+  const foundSet = new Set(foundIds);
+  const createdCount = rocks.filter((r) => r.creator_id === userId).length;
+  const shownRocks =
+    show === "found"
+      ? rocks.filter((r) => foundSet.has(r.id))
+      : show === "mine"
+        ? rocks.filter((r) => r.creator_id === userId)
+        : rocks;
 
   useEffect(() => {
     if (!moving) return;
@@ -297,7 +326,7 @@ function MapPage() {
           {mounted ? (
             <Suspense fallback={<MapSkeleton />}>
               <MapView
-                rocks={rocks}
+                rocks={shownRocks}
                 me={position}
                 targetIds={targetIds}
                 foundIds={foundIds}
@@ -353,6 +382,35 @@ function MapPage() {
                 </span>
               </div>
             </div>
+          </div>
+          <div
+            role="radiogroup"
+            aria-label="Sassi da mostrare sulla mappa"
+            className="glass pointer-events-auto flex gap-1 rounded-2xl p-1 text-xs font-extrabold"
+          >
+            {(
+              [
+                ["all", "Tutti", rocks.length],
+                ["found", "Trovati", foundIds.length],
+                ["mine", "Creati", createdCount],
+              ] as const
+            ).map(([value, label, count]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={show === value}
+                onClick={() => chooseFilter(value)}
+                className={`press flex flex-1 items-center justify-center gap-1 rounded-xl py-2 ${
+                  show === value
+                    ? "bg-ink text-ink-foreground shadow-pebble"
+                    : "text-muted-foreground"
+                }`}
+              >
+                {label}
+                <span className={show === value ? "opacity-70" : "opacity-60"}>{count}</span>
+              </button>
+            ))}
           </div>
           {userId && (
             <CoopPanel
