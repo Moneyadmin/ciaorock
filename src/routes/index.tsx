@@ -39,6 +39,7 @@ import {
 import { adminMoveRock } from "@/lib/admin.functions";
 import { importLegacyRocks } from "@/lib/legacy";
 import { announceRewards } from "@/lib/rewards";
+import { checkCameraPhoto } from "@/lib/photo-origin";
 import { CAMERA_TIP, clearCameraOpen, markCameraOpen, takeInterruptedCamera } from "@/lib/camera";
 import { enqueue, readQueue } from "@/lib/offline";
 import {
@@ -78,7 +79,7 @@ export const Route = createFileRoute("/")({
   component: MapPage,
 });
 
-type MapFilter = "all" | "found" | "mine";
+type MapFilter = "all" | "todo" | "mine";
 const FILTER_KEY = "ciaorock.map-filter";
 
 function notify(title: string, body: string) {
@@ -101,7 +102,7 @@ function MapPage() {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(FILTER_KEY);
-      if (saved === "found" || saved === "mine") setShow(saved);
+      if (saved === "todo" || saved === "mine") setShow(saved);
     } catch {
       /* storage non disponibile: si parte da "tutti" */
     }
@@ -288,9 +289,11 @@ function MapPage() {
   const nickname = profile?.nickname ?? "";
   const foundSet = new Set(foundIds);
   const createdCount = rocks.filter((r) => r.creator_id === userId).length;
+  // da trovare: né già trovati né creati da me
+  const todoRocks = rocks.filter((r) => !foundSet.has(r.id) && r.creator_id !== userId);
   const shownRocks =
-    show === "found"
-      ? rocks.filter((r) => foundSet.has(r.id))
+    show === "todo"
+      ? todoRocks
       : show === "mine"
         ? rocks.filter((r) => r.creator_id === userId)
         : rocks;
@@ -327,6 +330,7 @@ function MapPage() {
             <Suspense fallback={<MapSkeleton />}>
               <MapView
                 rocks={shownRocks}
+                userId={userId}
                 me={position}
                 targetIds={targetIds}
                 foundIds={foundIds}
@@ -358,59 +362,61 @@ function MapPage() {
         </div>
 
         <div className="pointer-events-none absolute inset-x-0 top-0 z-[900] space-y-2 p-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-          <div className="glass pointer-events-auto flex items-center gap-3 rounded-[1.6rem] p-2.5 pr-4">
-            <span
-              className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl font-display text-xl text-white"
-              style={{ background: avatarGradient(nickname || "?") }}
-            >
-              {initialOf(nickname || "?")}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-display text-xl leading-tight">Ciao {nickname}!</p>
-              <div className="mt-1 flex flex-wrap gap-1.5 text-[11px] font-bold">
-                <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-secondary-foreground">
-                  <MapPin className="h-3 w-3" strokeWidth={2.6} />
-                  {visible} qui
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-muted-foreground">
-                  <Gem className="h-3 w-3" strokeWidth={2.6} />
-                  {rocks.length} totali
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-moss/15 px-2 py-0.5 text-[oklch(0.45_0.12_162)]">
-                  <CheckCircle2 className="h-3 w-3" strokeWidth={2.6} />
-                  {foundIds.length} trovati
-                </span>
+          <div className="glass pointer-events-auto rounded-[1.6rem] p-2.5">
+            <div className="flex items-center gap-3 pr-1.5">
+              <span
+                className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl font-display text-xl text-white"
+                style={{ background: avatarGradient(nickname || "?") }}
+              >
+                {initialOf(nickname || "?")}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-display text-xl leading-tight">Ciao {nickname}!</p>
+                <div className="mt-1 flex flex-wrap gap-1.5 text-[11px] font-bold">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-secondary-foreground">
+                    <MapPin className="h-3 w-3" strokeWidth={2.6} />
+                    {visible} qui
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-muted-foreground">
+                    <Gem className="h-3 w-3" strokeWidth={2.6} />
+                    {rocks.length} totali
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-moss/15 px-2 py-0.5 text-[oklch(0.45_0.12_162)]">
+                    <CheckCircle2 className="h-3 w-3" strokeWidth={2.6} />
+                    {foundIds.length} trovati
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-          <div
-            role="radiogroup"
-            aria-label="Sassi da mostrare sulla mappa"
-            className="glass pointer-events-auto flex gap-1 rounded-2xl p-1 text-xs font-extrabold"
-          >
-            {(
-              [
-                ["all", "Tutti", rocks.length],
-                ["found", "Trovati", foundIds.length],
-                ["mine", "Creati", createdCount],
-              ] as const
-            ).map(([value, label, count]) => (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={show === value}
-                onClick={() => chooseFilter(value)}
-                className={`press flex flex-1 items-center justify-center gap-1 rounded-xl py-2 ${
-                  show === value
-                    ? "bg-ink text-ink-foreground shadow-pebble"
-                    : "text-muted-foreground"
-                }`}
-              >
-                {label}
-                <span className={show === value ? "opacity-70" : "opacity-60"}>{count}</span>
-              </button>
-            ))}
+            <div
+              role="radiogroup"
+              aria-label="Sassi da mostrare sulla mappa"
+              className="mt-2 flex gap-1 rounded-xl bg-muted/70 p-0.5 text-[11px] font-extrabold"
+            >
+              {(
+                [
+                  ["all", "Tutti", rocks.length],
+                  ["todo", "Da trovare", todoRocks.length],
+                  ["mine", "Creati", createdCount],
+                ] as const
+              ).map(([value, label, count]) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={show === value}
+                  onClick={() => chooseFilter(value)}
+                  className={`press flex flex-1 items-center justify-center gap-1 rounded-lg py-1.5 ${
+                    show === value
+                      ? "bg-ink text-ink-foreground shadow-pebble"
+                      : "text-muted-foreground"
+                  }`}
+                >
+                  {label}
+                  <span className={show === value ? "opacity-70" : "opacity-60"}>{count}</span>
+                </button>
+              ))}
+            </div>
           </div>
           {userId && (
             <CoopPanel
@@ -625,6 +631,21 @@ function RockSheet({
   function openCamera() {
     if (mode !== "view") markCameraOpen({ kind: "sheet", rockId: rock.id, mode });
     fileRef.current?.click();
+  }
+
+  /** Dalla galleria: solo foto della fotocamera (niente screenshot né immagini scaricate). */
+  async function pickFromGallery(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+    if (mode === "find" || mode === "move") {
+      const origin = await checkCameraPhoto(file);
+      if (!origin.ok) {
+        setError(origin.message);
+        return;
+      }
+    }
+    await pickProof(file);
   }
 
   async function pickProof(file: File | undefined) {
@@ -979,9 +1000,9 @@ function RockSheet({
             <input
               ref={galleryRef}
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/heic,image/heif"
               className="hidden"
-              onChange={(e) => void pickProof(e.target.files?.[0])}
+              onChange={(e) => void pickFromGallery(e.target)}
             />
             <button
               type="button"

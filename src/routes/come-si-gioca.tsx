@@ -145,8 +145,9 @@ function HowToPlayPage() {
           ma chi li ha ottenuti li tiene.
         </li>
         <li>
-          Nel negozio spendi il tuo saldo per le targhette da mostrare sotto il nickname. Spendere
-          non ti fa scendere in classifica: la classifica conta tutti i punti guadagnati.
+          Nel negozio spendi il tuo saldo per le targhette da mostrare sotto il nickname: in vetrina
+          ce ne sono 5 alla volta, scelte a caso, che cambiano ogni 3 giorni. Spendere non ti fa
+          scendere in classifica: la classifica conta tutti i punti guadagnati.
         </li>
         <li>Punti, badge e targhette non valgono soldi e non si comprano con soldi veri.</li>
       </List>

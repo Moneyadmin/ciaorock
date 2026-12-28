@@ -177,6 +177,23 @@ function AdminTools() {
     "sassi" | "smarriti" | "punti" | "giocatori" | "premi" | "giorni" | "avvisi" | "cestino"
   >("sassi");
   const [newDay, setNewDay] = useState("");
+  const [search, setSearch] = useState("");
+  const needle = search
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  const matches = (...values: Array<string | null | undefined>) =>
+    !needle ||
+    values.some((v) =>
+      (v ?? "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .includes(needle),
+    );
+  const shownRocks = rocks.filter((r) => matches(r.name, r.clue, r.lore, r.id));
+  const shownPlayers = players.filter((p) => matches(p.nickname, p.id));
   const [newMult, setNewMult] = useState(2);
 
   async function reload() {
@@ -291,7 +308,31 @@ function AdminTools() {
         </div>
       )}
 
-      {tab === "sassi" && <PhotoMigration />}
+      {(tab === "sassi" || tab === "giocatori") && (
+        <div className="sticky top-[5.5rem] z-10 space-y-1">
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={
+              tab === "sassi"
+                ? "Cerca un sasso per nome, indizio o id…"
+                : "Cerca un giocatore per nickname o id…"
+            }
+            aria-label="Cerca"
+            className="w-full rounded-2xl border border-input bg-card px-4 py-3 text-base shadow-pebble outline-none focus:border-ring focus:ring-4 focus:ring-ring/15"
+          />
+          {needle && (
+            <p className="px-2 text-xs font-semibold text-muted-foreground">
+              {tab === "sassi"
+                ? `${shownRocks.length} sass${shownRocks.length === 1 ? "o" : "i"} su ${rocks.length}`
+                : `${shownPlayers.length} giocator${shownPlayers.length === 1 ? "e" : "i"} su ${players.length}`}
+            </p>
+          )}
+        </div>
+      )}
+
+      {tab === "sassi" && !needle && <PhotoMigration />}
 
       {tab === "sassi" && (
         <p className="pebble-card p-4 text-xs text-muted-foreground">
@@ -332,7 +373,7 @@ function AdminTools() {
         ))}
 
       {tab === "sassi" &&
-        rocks.map((rock) => (
+        shownRocks.map((rock) => (
           <RockRowCard
             key={rock.id}
             rock={rock}
@@ -350,7 +391,7 @@ function AdminTools() {
         ))}
 
       {tab === "giocatori" &&
-        players.map((player) => (
+        shownPlayers.map((player) => (
           <PlayerRowCard
             key={player.id}
             player={player}

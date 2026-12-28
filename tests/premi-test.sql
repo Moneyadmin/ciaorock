@@ -41,6 +41,8 @@ insert into public.shop_items (id, kind, label, icon, description, price, unlock
   ('scaduto', 'badge', 'Estate', '☀️', '', null, '{"type":"finds","n":1}', now() - interval '20 days', now() - interval '10 days'),
   ('futuro', 'plate', 'Natale', '🎄', '', 10, null, now() + interval '10 days', now() + interval '20 days'),
   ('evento', 'plate', 'Evento', '🎉', '', 50, null, now() - interval '1 day', now() + interval '1 day');
+-- con la vetrina a rotazione (5 targhette): togliamo una delle 5 di base perché "Evento" ci sia di sicuro
+update public.shop_items set active = false where id = 're-dei-sassi';
 select pg_temp.check(true, 'l''admin crea badge e targhette');
 do $$ begin
   insert into public.shop_items (id, kind, label) values ('niente', 'badge', 'Niente');

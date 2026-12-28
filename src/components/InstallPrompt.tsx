@@ -22,16 +22,23 @@ export function InstallPrompt() {
       (navigator as unknown as { standalone?: boolean }).standalone === true;
     if (standalone) return;
 
+    // Android e Chrome/Edge: il browser ci dà l'installazione diretta. Chiediamo solo quando è
+    // disponibile, così "Sì" la avvia subito, senza spiegare passaggi.
     const onPrompt = (e: Event) => {
       e.preventDefault();
       setEvent(e as BeforeInstallPromptEvent);
       setOpen(true);
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
-    const timer = setTimeout(() => setOpen(true), 2500);
+    // iPhone e iPad: Apple non permette alle pagine di installarsi da sole. Proponiamo comunque
+    // l'aggiunta, con un solo gesto da fare.
+    const ios =
+      /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const timer = ios ? setTimeout(() => setOpen(true), 2500) : undefined;
     return () => {
       window.removeEventListener("beforeinstallprompt", onPrompt);
-      clearTimeout(timer);
+      if (timer) clearTimeout(timer);
     };
   }, []);
 
@@ -40,7 +47,7 @@ export function InstallPrompt() {
     setOpen(false);
   }
 
-  async function accept() {
+  async function askNotifications() {
     if ("Notification" in window && Notification.permission === "default") {
       try {
         await Notification.requestPermission();
@@ -48,11 +55,18 @@ export function InstallPrompt() {
         /* il browser può rifiutare la richiesta: non è un problema */
       }
     }
+  }
+
+  async function accept() {
     if (event) {
+      // installazione diretta: il browser mostra solo la sua conferma
       await event.prompt();
+      await event.userChoice.catch(() => undefined);
       close();
+      void askNotifications();
       return;
     }
+    await askNotifications();
     setIosHelp(true);
   }
 
@@ -65,9 +79,8 @@ export function InstallPrompt() {
         <h2 className="text-2xl leading-tight">Vuoi aggiungere Ciao Rock alla schermata home?</h2>
         {iosHelp ? (
           <p className="text-sm text-muted-foreground">
-            Sul tuo telefono si fa così: tocca il pulsante <strong>Condividi</strong> del browser,
-            poi <strong>Aggiungi alla schermata Home</strong>. Ciao Rock si aprirà come una vera
-            app.
+            Su iPhone Apple non permette l'aggiunta automatica: tocca <strong>Condividi</strong> in
+            basso e scegli <strong>Aggiungi alla schermata Home</strong>.
           </p>
         ) : (
           <p className="text-sm text-muted-foreground">

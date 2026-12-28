@@ -9,6 +9,8 @@ type Props = {
   rocks: RockRow[];
   me: { lat: number; lng: number };
   foundIds: string[];
+  /** il giocatore: i suoi sassi hanno il pin col pennello */
+  userId?: string | null;
   onSelect: (rock: RockRow) => void;
   /** sassi obiettivo di una missione co-op in corso (evidenziati) */
   targetIds?: string[];
@@ -121,6 +123,7 @@ export default function MapView(props: Props) {
             className: "",
             html: rockPinHtml({
               found: isFound,
+              mine: Boolean(dataRef.current.userId) && rock.creator_id === dataRef.current.userId,
               dragging: armed,
               target: (dataRef.current.targetIds ?? []).includes(rock.id),
             }),

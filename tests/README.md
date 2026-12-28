@@ -24,3 +24,5 @@ Come eseguirli: `sh tests/run.sh` (tutti) oppure `sh tests/run.sh tests/gang-tes
 Postgres 16 in locale: lo script crea un database di prova in `/var/tmp/ciaorock-pg`, simula le
 parti di Supabase con `tests/supabase-stub.sql` e applica `supabase/setup-completo.sql`
 (rigeneralo con `sh supabase/genera-setup.sh` dopo aver aggiunto una migrazione).
+- `negozio-test.sql`: vetrina a rotazione (5 targhette uguali per tutti, cambiano ogni 3 giorni, solo
+  quelle in vetrina si comprano, i badge no).

@@ -551,6 +551,17 @@ const SHOP_COLUMNS =
   "id,kind,label,description,icon,price,style,unlock,starts_at,ends_at,active,sort";
 
 /** Tutto il catalogo, anche i premi scaduti o disattivati: servono a mostrare quelli posseduti. */
+/** Vetrina: le 5 targhette in vendita in questo periodo di 3 giorni (null se il database è vecchio). */
+export async function fetchShopRotation(): Promise<{
+  ids: string[];
+  endsAt: string | null;
+} | null> {
+  const { data, error } = await supabase.rpc("shop_rotation" as never);
+  if (error) return null;
+  const rows = (data ?? []) as Array<{ item_id: string; ends_at: string }>;
+  return { ids: rows.map((r) => r.item_id), endsAt: rows[0]?.ends_at ?? null };
+}
+
 export async function fetchShopItems(): Promise<ShopItem[]> {
   const { data, error } = await supabase.from("shop_items").select(SHOP_COLUMNS).order("sort");
   if (!error) return (data ?? []) as unknown as ShopItem[];

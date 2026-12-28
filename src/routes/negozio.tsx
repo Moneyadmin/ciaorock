@@ -12,6 +12,7 @@ import {
   fetchMyPurchases,
   fetchRewardProgress,
   fetchRocks,
+  fetchShopRotation,
   fetchWallet,
   type ShopItem,
 } from "@/lib/api";
@@ -52,6 +53,14 @@ function ShopPage() {
   });
   // i premi che si vincono soltanto (es. Campioni di gang) non sono in vendita
   const available = items.filter((i) => isAvailable(i) && (i.price != null || i.unlock != null));
+  // Vetrina a rotazione: delle targhette in vendita se ne vedono solo 5, che cambiano ogni 3 giorni.
+  const rotation = useQuery({
+    queryKey: ["shop-rotation"],
+    queryFn: fetchShopRotation,
+    enabled: Boolean(userId),
+  });
+  const inWindow = (i: ShopItem) =>
+    i.price == null || !rotation.data || rotation.data.ids.includes(i.id);
   const needsRocks = available.some((i) => i.unlock?.type === "rock");
   const rocks = useQuery({ queryKey: ["rocks"], queryFn: fetchRocks, enabled: needsRocks });
   const rockName = (id?: string) => rocks.data?.find((r) => r.id === id)?.name;
@@ -98,7 +107,7 @@ function ShopPage() {
     [
       "Targhette",
       "Da mostrare in classifica e agli amici",
-      available.filter((i) => i.kind === "plate"),
+      available.filter((i) => i.kind === "plate" && inWindow(i)),
     ],
     [
       "Badge speciali",
@@ -138,6 +147,11 @@ function ShopPage() {
           <section key={title} className="mt-5">
             <h2 className="px-1 text-xl">{title}</h2>
             <p className="px-1 text-xs text-muted-foreground">{subtitle}</p>
+            {title === "Targhette" && rotation.data?.endsAt && (
+              <p className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-sun/25 px-2.5 py-1 text-[11px] font-extrabold">
+                🔄 Nuove targhette in vetrina {untilLabel(rotation.data.endsAt)}
+              </p>
+            )}
             <div className="mt-2 space-y-3">
               {list.map((item) => {
                 const mine = ownedSet.has(item.id);
@@ -258,4 +272,16 @@ function ShopPage() {
       )}
     </AppShell>
   );
+}
+
+/** "tra 2 giorni", "tra 5 ore", "tra poco" fino al cambio della vetrina. */
+function untilLabel(iso: string) {
+  const ms = new Date(iso).getTime() - Date.now();
+  const hours = Math.floor(ms / 3_600_000);
+  if (hours >= 24) {
+    const days = Math.floor(hours / 24);
+    return `tra ${days} ${days === 1 ? "giorno" : "giorni"}`;
+  }
+  if (hours >= 1) return `tra ${hours} ${hours === 1 ? "ora" : "ore"}`;
+  return "tra poco";
 }

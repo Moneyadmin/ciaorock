@@ -19,6 +19,7 @@ import { AppShell } from "@/components/AppShell";
 import { createRock } from "@/lib/api";
 import { announceRewards } from "@/lib/rewards";
 import { fetchMyGang } from "@/lib/gang";
+import { checkCameraPhoto } from "@/lib/photo-origin";
 import { CAMERA_TIP, clearCameraOpen, markCameraOpen, takeInterruptedCamera } from "@/lib/camera";
 import { clearDraft, enqueue, readDraft, saveDraft } from "@/lib/offline";
 import { DEFAULT_POSITION, compressImage, distanceMeters, getPrecisePosition } from "@/lib/rockdex";
@@ -161,6 +162,19 @@ function CreatePage() {
   function pickPosition(next: { lat: number; lng: number }) {
     setPosition(next);
     setHasFix(true);
+  }
+
+  /** Dalla galleria: solo foto della fotocamera (niente screenshot né immagini scaricate). */
+  async function onGalleryFile(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+    const origin = await checkCameraPhoto(file);
+    if (!origin.ok) {
+      setError(origin.message);
+      return;
+    }
+    await onFile(file);
   }
 
   async function onFile(file: File | undefined) {
@@ -349,9 +363,9 @@ function CreatePage() {
           <input
             ref={galleryRef}
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/heic,image/heif"
             className="hidden"
-            onChange={(e) => void onFile(e.target.files?.[0])}
+            onChange={(e) => void onGalleryFile(e.target)}
           />
           <button
             type="button"
