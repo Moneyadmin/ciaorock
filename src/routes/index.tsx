@@ -300,9 +300,12 @@ function MapPage() {
       setPosition({ lat: pos.lat, lng: pos.lng });
       setRecenter((n) => n + 1);
     } catch {
-      setToast(
-        "Non riesco a trovare la tua posizione: controlla che il GPS sia attivo e permesso.",
-      );
+      // resta centrata sull'ultima posizione nota; avvisiamo solo se non ne abbiamo nessuna
+      if (position.lat === DEFAULT_POSITION.lat && position.lng === DEFAULT_POSITION.lng) {
+        setToast(
+          "Non riesco a trovare la tua posizione: controlla che il GPS sia attivo e permesso.",
+        );
+      }
     } finally {
       setLocating(false);
     }
