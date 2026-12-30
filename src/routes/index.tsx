@@ -9,6 +9,7 @@ import {
   Gem,
   Lightbulb,
   Loader2,
+  LocateFixed,
   MapPin,
   Navigation,
   Repeat2,
@@ -97,6 +98,8 @@ function MapPage() {
   const [sheetMode, setSheetMode] = useState<"view" | "find" | "move" | "report">("view");
   const interrupted = useRef<ReturnType<typeof takeInterruptedCamera> | undefined>(undefined);
   const [visible, setVisible] = useState(0);
+  const [recenter, setRecenter] = useState(0);
+  const [locating, setLocating] = useState(false);
   // Quali sassi mostrare sulla mappa: tutti, quelli che ho trovato o quelli che ho creato.
   const [show, setShow] = useState<MapFilter>("all");
   useEffect(() => {
@@ -287,6 +290,23 @@ function MapPage() {
   }, []);
 
   const nickname = profile?.nickname ?? "";
+
+  /** Porta la mappa sulla posizione attuale: subito sull'ultima nota, poi su quella aggiornata. */
+  async function locateMe() {
+    setRecenter((n) => n + 1);
+    setLocating(true);
+    try {
+      const pos = await getPrecisePosition();
+      setPosition({ lat: pos.lat, lng: pos.lng });
+      setRecenter((n) => n + 1);
+    } catch {
+      setToast(
+        "Non riesco a trovare la tua posizione: controlla che il GPS sia attivo e permesso.",
+      );
+    } finally {
+      setLocating(false);
+    }
+  }
   const foundSet = new Set(foundIds);
   const createdCount = rocks.filter((r) => r.creator_id === userId).length;
   // da trovare: né già trovati né creati da me
@@ -330,6 +350,7 @@ function MapPage() {
             <Suspense fallback={<MapSkeleton />}>
               <MapView
                 rocks={shownRocks}
+                recenter={recenter}
                 userId={userId}
                 me={position}
                 targetIds={targetIds}
@@ -451,6 +472,21 @@ function MapPage() {
             </div>
           )}
         </div>
+
+        {!moving && (
+          <button
+            type="button"
+            onClick={() => void locateMe()}
+            aria-label="Vai alla mia posizione"
+            className="press glass absolute bottom-[calc(env(safe-area-inset-bottom)+7.25rem)] right-3 z-[900] grid h-12 w-12 place-items-center rounded-2xl text-primary shadow-lift"
+          >
+            {locating ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              <LocateFixed className="h-5 w-5" strokeWidth={2.4} />
+            )}
+          </button>
+        )}
 
         {moving && (
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[950] p-3 pb-[calc(env(safe-area-inset-bottom)+6.5rem)]">

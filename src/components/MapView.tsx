@@ -9,6 +9,8 @@ type Props = {
   rocks: RockRow[];
   me: { lat: number; lng: number };
   foundIds: string[];
+  /** cambia valore per riportare la mappa sulla posizione del giocatore */
+  recenter?: number;
   /** il giocatore: i suoi sassi hanno il pin col pennello */
   userId?: string | null;
   onSelect: (rock: RockRow) => void;
@@ -224,6 +226,14 @@ export default function MapView(props: Props) {
   useEffect(() => {
     render.current();
   }, [rocks, foundIds, me.lat, me.lng, props.targetIds, props.armedId]);
+
+  // Pulsante "dove sono": centra la mappa sulla posizione attuale (almeno a livello di quartiere).
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!props.recenter || !map) return;
+    map.flyTo([me.lat, me.lng], Math.max(map.getZoom(), 16), { duration: 0.8 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo quando si preme il pulsante
+  }, [props.recenter]);
 
   // Il dito lascia lo schermo (ovunque) o si sposta di più di qualche pixel: niente spostamento.
   useEffect(() => {
