@@ -28,8 +28,13 @@ export type GangWeekly = {
   progress: number;
   week_start: string;
   week_end: string;
-  completed: boolean;
+  /** missioni già completate questa settimana (questa è la numero seq + 1) */
+  seq: number;
+  reward_kind: string;
+  reward_value: string | null;
+  reward_label: string;
   boost_until: string | null;
+  boost_multiplier: number;
 };
 export type GangChallenge = {
   id: string;
@@ -46,6 +51,7 @@ export type GangChallenge = {
   my_score: number | null;
   other_score: number | null;
   won: boolean | null;
+  reward_label: string;
 };
 export type GangMessage = { id: string; sender_id: string; body: string; created_at: string };
 

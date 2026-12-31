@@ -469,7 +469,7 @@ function GangHome({ userId, data }: { userId: string; data: MyGang }) {
       {boostActive(boostUntil) && (
         <div className="flex items-center gap-2 rounded-2xl bg-lime px-4 py-3 text-sm font-extrabold text-lime-foreground shadow-pebble">
           <Zap className="h-5 w-5" fill="currentColor" />
-          Punti ×2 per tutta la gang fino alle{" "}
+          Punti ×{weekly.data?.boost_multiplier ?? 2} per tutta la gang fino alle{" "}
           {new Date(boostUntil!).toLocaleString("it-IT", {
             weekday: "short",
             hour: "2-digit",
@@ -480,8 +480,16 @@ function GangHome({ userId, data }: { userId: string; data: MyGang }) {
 
       {weekly.data && (
         <section className="pebble-card rounded-[1.6rem] p-4">
-          <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
-            <Target className="h-4 w-4 text-primary" /> Missione della settimana
+          <p className="flex items-center justify-between gap-2 text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <Target className="h-4 w-4 text-primary" /> Missione n. {weekly.data.seq + 1} della
+              settimana
+            </span>
+            {weekly.data.seq > 0 && (
+              <span className="rounded-full bg-moss/15 px-2 py-0.5 normal-case tracking-normal text-[oklch(0.45_0.12_162)]">
+                ✅ {weekly.data.seq} completat{weekly.data.seq === 1 ? "a" : "e"}
+              </span>
+            )}
           </p>
           <p className="mt-1 font-display text-xl leading-tight">{weekly.data.title}</p>
           <div className="mt-3 h-3 overflow-hidden rounded-full bg-muted">
@@ -498,10 +506,18 @@ function GangHome({ userId, data }: { userId: string; data: MyGang }) {
               {weekly.data.target.toLocaleString("it-IT")}
             </span>
             <span>
-              {weekly.data.completed
-                ? "Completata! Premio: punti ×2 per 24 ore ✅"
-                : `Fino a domenica ${new Date(weekly.data.week_end).toLocaleDateString("it-IT", { day: "numeric", month: "short" })} · premio ×2 per 24 ore`}
+              Fino a domenica{" "}
+              {new Date(weekly.data.week_end).toLocaleDateString("it-IT", {
+                day: "numeric",
+                month: "short",
+              })}
             </span>
+          </p>
+          <p className="mt-2 rounded-xl bg-sun/25 px-3 py-2 text-xs font-extrabold">
+            🎁 Premio: {weekly.data.reward_label}
+          </p>
+          <p className="mt-1.5 text-[11px] text-muted-foreground">
+            Appena la completate ne parte un'altra, un po' più impegnativa e con un altro premio.
           </p>
         </section>
       )}
@@ -775,8 +791,9 @@ function GangChallenges({ data }: { data: MyGang }) {
   return (
     <div className="space-y-4">
       <p className="px-1 text-sm text-muted-foreground">
-        Sfida un'altra gang: vince chi trova più sassi (o fa più punti) nel periodo scelto. Chi
-        vince riceve la targhetta esclusiva <strong>Campioni di gang</strong>.
+        Sfida un'altra gang: vince chi trova più sassi (o fa più punti) nel periodo scelto. Il
+        premio si scopre quando lanci la sfida: una targhetta di gang, punti ×3 per 24 ore a tutta
+        la gang oppure fino a 3000 punti di gang.
       </p>
 
       {data.leader ? (
@@ -865,6 +882,7 @@ function ChallengeCard({
             {c.mine_is_challenger ? "Contro" : "Sfidati da"} {c.other_name}
           </p>
           <p className="text-xs text-muted-foreground">{what}</p>
+          <p className="mt-0.5 text-[11px] font-extrabold text-primary">🎁 {c.reward_label}</p>
         </div>
         <StatusChip c={c} />
       </div>

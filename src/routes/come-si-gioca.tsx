@@ -170,18 +170,21 @@ function HowToPlayPage() {
         </li>
         <li>
           <strong>Classifica delle gang:</strong> conta i punti fatti dai membri da quando sono
-          nella gang, sia in totale sia in media per membro.
+          nella gang più i punti di gang vinti con missioni e sfide, sia in totale sia in media per
+          membro.
         </li>
         <li>
-          <strong>Missione della settimana:</strong> ogni lunedì ne arriva una nuova (trovare o
-          nascondere sassi, fare punti, esplorare più città…), con un obiettivo che cresce con il
-          numero di membri. Se la gang la completa entro domenica, tutti i membri hanno punti ×2 per
-          24 ore.
+          <strong>Missioni della settimana:</strong> ogni lunedì ne parte una (trovare o nascondere
+          sassi, fare punti, esplorare più città…), con un obiettivo che cresce con il numero di
+          membri. Appena la gang la completa ne parte subito un'altra, un po' più impegnativa, fino
+          a domenica. Ogni missione ha il suo premio, che si vede prima: punti ×2 per 24 ore a
+          tutti, punti di gang oppure una targhetta di gang per tutti i membri.
         </li>
         <li>
           <strong>Sfide tra gang:</strong> il capo può sfidare un'altra gang per 3 o 7 giorni: vince
-          chi trova più sassi o fa più punti. Tutti i membri della gang vincitrice ricevono la
-          targhetta esclusiva “Campioni di gang”.
+          chi trova più sassi o fa più punti. Il premio si scopre al lancio della sfida: una
+          targhetta di gang (come “Campioni di gang”), punti ×3 per 24 ore a tutta la gang oppure
+          punti di gang (al massimo 3000).
         </li>
         <li>
           Il capo può modificare la gang, passare il ruolo a un altro membro o allontanare un

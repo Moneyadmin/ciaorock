@@ -10,6 +10,7 @@ import { Plate } from "@/components/Plate";
 import { equipPlate, fetchMyPurchases, fetchWallet, sanitizeBio } from "@/lib/api";
 import { removeAvatar, saveBio as saveBioServer, uploadAvatar } from "@/lib/profile.functions";
 import { DeleteAccount } from "@/components/DeleteAccount";
+import { LocationSettings } from "@/components/LocationSettings";
 import { squareAvatar } from "@/lib/rockdex";
 import { useSession } from "@/lib/useSession";
 import { useShopItems } from "@/lib/useShop";
@@ -260,6 +261,8 @@ function ProfilePage() {
           </div>
         )}
       </section>
+      <LocationSettings />
+
       <section className="mt-8 space-y-2 pb-6">
         <h2 className="text-lg">Regole e privacy</h2>
         <p className="text-xs text-muted-foreground">

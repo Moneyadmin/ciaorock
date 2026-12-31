@@ -753,7 +753,11 @@ export type Database = {
         Args: never;
         Returns: {
           boost_until: string | null;
-          completed: boolean;
+          boost_multiplier: number;
+          seq: number;
+          reward_kind: string;
+          reward_value: string | null;
+          reward_label: string;
           kind: string;
           progress: number;
           target: number;
@@ -779,6 +783,7 @@ export type Database = {
           starts_at: string | null;
           status: string;
           won: boolean | null;
+          reward_label: string;
         }[];
       };
       gang_chat_allowed: { Args: never; Returns: boolean };

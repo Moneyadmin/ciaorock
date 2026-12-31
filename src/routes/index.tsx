@@ -303,7 +303,7 @@ function MapPage() {
       // resta centrata sull'ultima posizione nota; avvisiamo solo se non ne abbiamo nessuna
       if (position.lat === DEFAULT_POSITION.lat && position.lng === DEFAULT_POSITION.lng) {
         setToast(
-          "Non riesco a trovare la tua posizione: controlla che il GPS sia attivo e permesso.",
+          "Non riesco a trovare la tua posizione: attiva il GPS dal tuo profilo (sezione Posizione).",
         );
       }
     } finally {
